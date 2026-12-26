@@ -74,9 +74,11 @@ if __name__ == "__main__":
     # Never operate on a real profile, even if the script is run manually.
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:
-        os.environ["HOME"] = tmp
+        # macOS returns /var/... while the owner-only backup requires a physical path.
+        home = Path(tmp).resolve(strict=True)
+        os.environ["HOME"] = str(home)
         os.environ.pop("PYTHONPATH", None)
-        root = Path(tmp) / ".config/zyrial-knowledge"
+        root = home / ".config/zyrial-knowledge"
         initial_bin = Path(sys.argv[1]).absolute()
         next_bin = Path(sys.argv[2]).absolute()
         run(initial_bin / "zyrial-knowledge", "init-example", root)

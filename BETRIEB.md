@@ -32,14 +32,14 @@ Der erste erfolgreiche Import aktualisiert ein Volltextprofil mit Schema 1 in ei
 Arbeitskopie auf Schema 2. Die Tabelle `profile_sources` löst die alte Statusliste ab.
 Bestehende Suchverbindungen können ihren bisherigen Stand zu Ende lesen. Bei
 unbekanntem Schema bricht der Import ab. Vektorprofile bleiben separat. Die
-Migrationsprobe bezieht sich auf das Volltextschema aus Commit `6fe0be2`.
+Migrationsprobe bezieht sich auf das Volltextschema der vorherigen Version.
 
 ## Sicherung und Wiederaufnahme
 
 1. Im Eigentümerprofil ein neues Verzeichnis außerhalb von Quellen und Index als
    Ziel wählen. Das übergeordnete Verzeichnis muss existieren und privat sein.
    `backup` kopiert mit der SQLite-Backup-API, prüft Index und Verweise und schreibt
-   das Manifest zuletzt. Die Sicherung enthält Indextexte und Pfade im Klartext.
+   das Manifest zuletzt. Die Sicherungspfade dürfen keine symbolischen Links enthalten. Auch unter macOS den physischen Pfad verwenden. Die Sicherung enthält Indextexte und Pfade im Klartext.
    Quelldateien und Konfiguration getrennt sichern. Die Prüfsumme kann versehentliche
    Änderungen erkennen. Nur selbst erstellte, vertrauenswürdige Kopien verwenden.
 2. Vor einer Wiederherstellung laufende Indexer und MCP-Prozesse des Testprofils beenden.
@@ -54,6 +54,7 @@ Die folgende Probe gehört ausschließlich in das frische Beispielprofil.
 ```sh
 set -eu
 sicherung="$(mktemp -d)"
+sicherung="$(cd "$sicherung" && pwd -P)"
 "$cli" backup "$sicherung/kopie"
 mv "$profil/state/index.sqlite" "$sicherung/ursprung.sqlite"
 "$cli" restore "$sicherung/kopie"

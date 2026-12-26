@@ -1,0 +1,33 @@
+name: Verify
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Quellformate prüfen
+        shell: python
+        run: |
+          import ast, json, pathlib, xml.etree.ElementTree as ET
+          files = [p for p in pathlib.Path('.').rglob('*') if p.is_file() and '.git' not in p.parts]
+          for p in files:
+              if p.suffix == '.py':
+                  ast.parse(p.read_text(), filename=str(p))
+              elif p.suffix in ('.xml', '.csproj'):
+                  ET.parse(p)
+              elif p.suffix == '.json':
+                  json.loads(p.read_text())
+          print(len(files), 'files checked')
+      - run: python3 -m pip install uv && uv run --frozen --extra dev python -m pytest -q
